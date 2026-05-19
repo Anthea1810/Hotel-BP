@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#1A3A5C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hotel BP">
+<meta name="description" content="Hotel Business Plan — ITS Academy Revenue Management Lab">
+<title>Hotel Business Plan — ITS Academy</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
+:root{
+  --navy:#1A3A5C;--blue:#2E5F8A;--light-blue:#EAF4FB;
+  --gold:#C9A84C;--gold-light:#FBF5E6;--red:#C0392B;
+  --green:#2E7D32;--grey:#F4F6F8;--border:#D0DCE8;
+  --text:#1A2332;--muted:#7A8A9A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;color:var(--text);background:#F0F4F8;font-size:13px}
+
+/* ── PRINT ── */
+@media print{
+  body{background:white;font-size:11px}
+  .no-print{display:none!important}
+  .page{box-shadow:none;margin:0 0 20px 0;border-radius:0;page-break-after:always;break-after:page}
+  .page:last-child{page-break-after:avoid;break-after:avoid}
+  @page{size:A4;margin:12mm}
+
+  /* FIX CHIAVE: tutte le textarea si espandono al loro contenuto completo in stampa */
+  textarea{
+    height:auto!important;
+    min-height:0!important;
+    overflow:visible!important;
+    white-space:pre-wrap!important;
+    word-break:break-word!important;
+    resize:none!important;
+    border:1px solid #ccc!important;
+    background:white!important;
+    /* Trucco: imposta l'altezza in base al contenuto tramite rows */
+    display:block!important;
+  }
+  /* Forza l'espansione usando il contenuto del campo */
+  textarea::after{
+    content:attr(data-print-content);
+    white-space:pre-wrap;
+  }
+  input[type="text"],input[type="number"]{
+    border:1px solid #ccc!important;background:white!important;
+    height:auto!important;overflow:visible!important;
+  }
+  select{-webkit-appearance:none;appearance:none;border:1px solid #ccc!important;background:white!important}
+  input[readonly]{background:#EAF4FB!important;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .kpi-card{background:var(--navy)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .section-header{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cover-hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .data-table{display:table!important;overflow:visible!important;white-space:normal!important;width:100%!important}
+  .data-table td,.data-table th{white-space:normal!important;word-break:break-word}
+  .scenario-grid{display:block!important}
+  .scenario-card{margin-bottom:10px;page-break-inside:avoid;break-inside:avoid}
+  .grid-2,.grid-3,.grid-5{display:block!important}
+  .grid-2>*,.grid-3>*{margin-bottom:8px}
+  .kpi-row{display:flex!important;flex-wrap:wrap!important}
+  .kpi-card{flex:1 1 40%;margin:4px}
+  .cover-meta{grid-template-columns:1fr 1fr 1fr!important}
+  .risk-row{page-break-inside:avoid;break-inside:avoid}
+  /* Nascondi il numero decorativo del rischio per evitare problemi di layout */
+  .risk-number{display:none}
+  h4{margin-top:10px}
+}
+
+/* Script helper stampa – applicato via JS before print */
+.print-expand{height:auto!important;overflow:visible!important}
+
+/* ── TOOLBAR ── */
+.toolbar{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:var(--navy);padding:8px 18px;
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.toolbar-title{color:white;font-family:'Playfair Display',serif;font-size:14px;font-weight:700;flex:1;min-width:120px}
+.toolbar-sub{color:#8899AA;font-size:10px}
+.btn{
+  padding:6px 13px;border:none;border-radius:4px;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;
+  transition:opacity .2s;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;
+}
+.btn:hover{opacity:.85}
+.btn-print{background:var(--gold);color:var(--navy)}
+.btn-save{background:#2E7D32;color:white}
+.btn-load{background:#1565C0;color:white}
+.btn-share{background:#6A1B9A;color:white}
+.btn-reset{background:transparent;color:#AAB8C8;border:1px solid #3A5070}
+.btn-draft{background:#E65100;color:white}
+
+/* Group Selector */
+.group-selector{
+  display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);
+  border-radius:4px;padding:4px 8px;border:1px solid rgba(255,255,255,.2);
+}
+.group-selector label{color:#8899AA;font-size:10px;font-weight:600;white-space:nowrap}
+.group-selector select{
+  background:var(--gold);color:var(--navy);border:none;border-radius:3px;
+  font-weight:700;font-size:11px;padding:2px 6px;cursor:pointer;
+}
+
+/* ── OFFLINE BANNER ── */
+.offline-banner{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:#E65100;color:white;text-align:center;
+  padding:8px;font-size:12px;font-weight:600;
+}
+
+/* ── SHARE TOAST ── */
+.share-toast{
+  position:fixed;top:60px;left:50%;transform:translateX(-50%);
+  background:#333;color:white;padding:10px 20px;border-radius:6px;
+  font-size:12px;z-index:200;display:none;opacity:0;transition:opacity .3s;
+}
+.share-toast.visible{display:block;opacity:1}
+
+/* ── PAGES ── */
+.pages{padding:80px 20px 40px;max-width:880px;margin:0 auto}
+@media(max-width:600px){
+  .pages{padding:120px 8px 50px}
+  .toolbar{padding:6px 10px;gap:4px;flex-wrap:wrap}
+  .toolbar-title{font-size:11px;width:100%}
+  .btn{padding:5px 8px;font-size:10px}
+}
+.page{background:white;border-radius:8px;box-shadow:0 2px 20px rgba(0,0,0,.08);margin-bottom:28px;overflow:hidden}
+
+/* ── COVER ── */
+.cover-hero{background:var(--navy);padding:46px 38px 32px;position:relative;overflow:hidden}
+.cover-hero::before{content:'';position:absolute;top:-60px;right:-60px;width:240px;height:240px;border-radius:50%;background:rgba(201,168,76,.12)}
+.cover-hero::after{content:'';position:absolute;bottom:-40px;left:60px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.04)}
+.cover-tag{color:var(--gold);font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:9px}
+.cover-title-label{color:rgba(255,255,255,.5);font-size:11px;font-weight:500;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+.cover-field-large{background:transparent;border:none;border-bottom:2px solid rgba(201,168,76,.6);color:white;font-family:'Playfair Display',serif;font-size:26px;font-weight:700;width:100%;padding:5px 0;margin-bottom:5px}
+.cover-field-large::placeholder{color:rgba(255,255,255,.25);font-style:italic}
+.cover-field-large:focus{outline:none;border-bottom-color:var(--gold)}
+.cover-field-medium{background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.85);font-family:'DM Sans',sans-serif;font-size:14px;width:100%;padding:4px 0;margin-bottom:4px}
+.cover-field-medium::placeholder{color:rgba(255,255,255,.2);font-style:italic}
+.cover-field-medium:focus{outline:none;border-bottom-color:rgba(201,168,76,.8)}
+.cover-meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;padding:20px 38px;background:var(--gold-light);border-bottom:2px solid var(--border)}
+@media(max-width:600px){.cover-meta{grid-template-columns:1fr 1fr;padding:14px}.cover-hero{padding:26px 16px 20px}}
+.meta-item label{font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:3px}
+.field-inline{background:transparent;border:none;border-bottom:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--navy);width:100%;padding:3px 0}
+.field-inline:focus{outline:none;border-bottom-color:var(--blue)}
+
+/* ── SECTION ── */
+.section-header{background:var(--navy);padding:12px 24px;display:flex;align-items:center;gap:12px}
+.section-number{width:30px;height:30px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:13px;font-weight:700;color:var(--navy);flex-shrink:0}
+.section-title{color:white;font-family:'Playfair Display',serif;font-size:15px;font-weight:700}
+.section-subtitle{color:#8899AA;font-size:11px;margin-top:2px}
+.section-body{padding:20px 24px}
+@media(max-width:600px){.section-body{padding:12px 10px}.section-header{padding:10px 10px}}
+.field-group{margin-bottom:14px}
+.field-label{font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px}
+
+/* ── INPUTS ── */
+textarea,input[type="text"],input[type="number"]{
+  font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);
+  border:1.5px solid var(--border);border-radius:4px;padding:8px 10px;
+  width:100%;background:var(--grey);transition:border-color .2s,background .2s;
+  resize:vertical;
+}
+textarea:focus,input[type="text"]:focus,input[type="number"]:focus{outline:none;border-color:var(--blue);background:white}
+textarea{min-height:66px}
+textarea.tall{min-height:105px}
+textarea.short{min-height:46px}
+select{
+  font-family:'DM Sans',sans-serif;font-size:12px;color:var(--text);
+  border:1.5px solid var(--border);border-radius:4px;padding:5px 6px;
+  width:100%;background:var(--grey);cursor:pointer;
+}
+select:focus{outline:none;border-color:var(--blue);background:white}
+input[readonly]{background:#EAF4FB;color:var(--navy);font-weight:600;cursor:default}
+
+@media(max-width:600px){
+  textarea,input[type="text"],input[type="number"],select{
+    font-size:16px;padding:10px 12px;
+  }
+  textarea{min-height:80px}
+}
+
+/* ── TABLES ── */
+.data-table{width:100%;border-collapse:collapse;margin-bottom:14px;display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.data-table th{background:var(--navy);color:white;font-size:10px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;padding:9px 10px;text-align:left;white-space:nowrap}
+.data-table td{padding:6px 8px;border:1px solid var(--border);vertical-align:middle}
+.data-table tr:nth-child(even) td{background:var(--grey)}
+.data-table td input[type="text"],
+.data-table td input[type="number"]{
+  border:none;background:transparent;padding:3px 5px;
+  font-size:12px;min-height:auto;resize:none;width:100%;min-width:80px;
+}
+.data-table td input[type="text"]:focus,
+.data-table td input[type="number"]:focus{background:#EEF4FF;border-radius:2px;outline:none}
+.data-table td select{border:none;background:transparent;padding:3px 4px;font-size:12px;min-width:110px}
+.data-table td select:focus{background:#EEF4FF;outline:none}
+.data-table td.pre-filled{color:var(--muted);font-size:11px;font-style:italic}
+.data-table th.col-num{width:32px;text-align:center}
+.data-table td.col-num{text-align:center;font-weight:600;color:var(--blue)}
+.data-table td.calc{background:#EAF4FB;font-weight:600;color:var(--navy);font-size:12px;text-align:right;min-width:90px}
+.data-table td.avg-row{background:#FBF5E6;font-weight:600}
+.data-table td.auto{background:#EAF4FB;font-weight:600;color:var(--navy);font-size:12px;text-align:right}
+.data-table td.auto span{font-weight:700;color:var(--navy)}
+
+/* ── GRIDS ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.grid-5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.grid-6{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+@media(max-width:600px){.grid-2,.grid-3,.grid-4,.grid-5,.grid-6{grid-template-columns:1fr 1fr}}
+
+/* ── BOXES ── */
+.info-box{border-left:4px solid var(--blue);background:var(--light-blue);padding:10px 14px;border-radius:0 4px 4px 0;margin-bottom:13px;font-size:12px;color:var(--navy);line-height:1.5}
+.warn-box{border-left:4px solid var(--red);background:#FDF0EE;padding:10px 14px;border-radius:0 4px 4px 0;margin-bottom:13px;font-size:12px;color:#6B1A14;line-height:1.5}
+.gold-box{border-left:4px solid var(--gold);background:var(--gold-light);padding:10px 14px;border-radius:0 4px 4px 0;margin-bottom:13px;font-size:12px;color:#5A3D00;line-height:1.5}
+.green-box{border-left:4px solid var(--green);background:#F0FFF0;padding:10px 14px;border-radius:0 4px 4px 0;margin-bottom:13px;font-size:12px;color:#0D3B12;line-height:1.5}
+.divider{height:1px;background:var(--border);margin:16px 0}
+
+/* ── KPI ── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+@media(max-width:600px){.kpi-row{grid-template-columns:1fr 1fr}}
+.kpi-card{background:var(--navy);border-radius:6px;padding:13px;text-align:center}
+.kpi-card label{color:rgba(255,255,255,.5);font-size:9px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;display:block;margin-bottom:5px}
+.kpi-card input[type="text"]{background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.3);color:var(--gold);font-family:'Playfair Display',serif;font-size:20px;font-weight:700;text-align:center;width:100%;padding:2px 0;border-radius:0}
+.kpi-card input[type="text"]::placeholder{color:rgba(255,255,255,.2);font-size:14px}
+.kpi-card input[type="text"]:focus{outline:none;border-bottom-color:var(--gold);background:transparent}
+.kpi-card .kpi-auto{color:var(--gold);font-family:'Playfair Display',serif;font-size:20px;font-weight:700;display:block;margin-top:4px}
+
+/* ── SCENARIOS ── */
+.scenario-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px}
+@media(max-width:600px){.scenario-grid{grid-template-columns:1fr}}
+.scenario-card{border:1.5px solid var(--border);border-radius:6px;overflow:hidden}
+.scenario-card-header{padding:8px 13px;font-size:11px;font-weight:600;color:white;text-transform:uppercase;letter-spacing:.8px}
+.sc-conservative .scenario-card-header{background:var(--red)}
+.sc-base .scenario-card-header{background:var(--blue)}
+.sc-optimistic .scenario-card-header{background:var(--green)}
+.scenario-card-body{padding:12px;background:var(--grey)}
+.scenario-card-body .field-group{margin-bottom:8px}
+.revpar-auto{background:#EAF4FB;border:none;border-radius:4px;padding:4px 8px;font-size:12px;font-weight:700;color:var(--navy);width:100%;margin-top:3px}
+
+/* ── RISK ── */
+.risk-row{background:white;border:1.5px solid var(--border);border-radius:6px;padding:13px;margin-bottom:10px}
+.risk-number{font-family:'Playfair Display',serif;font-size:24px;font-weight:900;float:left;margin-right:12px;line-height:1}
+
+/* ── FOOTER ── */
+.page-footer{background:var(--grey);border-top:1px solid var(--border);padding:8px 24px;display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--muted)}
+
+/* ── TEACHER BOX ── */
+.teacher-box{background:#1A3A5C;border-radius:8px;padding:20px 24px;margin-top:16px}
+.teacher-box-title{font-family:'Playfair Display',serif;font-size:14px;color:var(--gold);font-weight:700;margin-bottom:12px}
+.teacher-box label{color:rgba(255,255,255,.5);font-size:9px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;display:block;margin-bottom:4px}
+.teacher-box input[type="text"]{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:white;font-size:13px;border-radius:4px}
+.teacher-box textarea{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:white;font-size:13px;border-radius:4px}
+.voto-box{background:var(--gold);border-radius:6px;padding:12px 16px;text-align:center}
+.voto-box label{font-size:9px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--navy);display:block;margin-bottom:4px}
+.voto-box input[type="text"]{background:transparent;border:none;border-bottom:2px solid var(--navy);color:var(--navy);font-family:'Playfair Display',serif;font-size:26px;font-weight:700;text-align:center;width:100%}
+.voto-box input[type="text"]:focus{outline:none}
+
+/* Group badge in cover */
+.group-badge{display:inline-block;background:var(--gold);color:var(--navy);font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px;letter-spacing:1px;margin-bottom:10px}
+
+h4{font-family:'Playfair Display',serif;font-size:14px;color:var(--navy);margin-bottom:8px;font-weight:700}
+.hint{font-size:11px;color:var(--muted);font-style:italic;margin-top:3px}
+
+/* Channel total indicator */
+.channel-total{padding:8px 12px;border-radius:4px;font-size:12px;font-weight:700;margin-top:6px}
+.channel-total.ok{background:#F0FFF0;color:var(--green)}
+.channel-total.warn{background:#FDF0EE;color:var(--red)}
+
+/* Validation highlight */
+.field-error input,.field-error textarea,.field-error select{border-color:var(--red)!important}
+.field-ok input,.field-ok textarea,.field-ok select{border-color:var(--green)!important}
+</style>
+</head>
+<body>
+
+<!-- OFFLINE BANNER -->
+<div class="offline-banner" id="offlineBanner">📵 Sei offline — i dati sono salvati localmente nel browser</div>
+
+<!-- SHARE TOAST -->
+<div class="share-toast" id="shareToast"></div>
+
+<!-- TOOLBAR -->
+<div class="toolbar no-print">
+  <div>
+    <div class="toolbar-title">Hotel Business Plan</div>
+    <div class="toolbar-sub">ITS Academy · Revenue Management Lab</div>
+  </div>
+  <div class="group-selector">
+    <label>GRUPPO:</label>
+    <select id="groupSelector" onchange="switchGroup(this.value)">
+      <option value="1">Gruppo 1</option>
+      <option value="2">Gruppo 2</option>
+      <option value="3">Gruppo 3</option>
+      <option value="4">Gruppo 4</option>
+      <option value="5">Gruppo 5</option>
+    </select>
+  </div>
+  <button class="btn btn-draft" onclick="saveDraft()" title="Scarica bozza JSON">💾 Salva Bozza</button>
+  <button class="btn btn-load" onclick="document.getElementById('loadFile').click()" title="Carica bozza salvata">📂 Carica Bozza</button>
+  <input type="file" id="loadFile" accept=".json" style="display:none" onchange="loadDraft(event)">
+  <button class="btn btn-share" onclick="shareLink()">🔗 Condividi</button>
+  <button class="btn btn-reset" onclick="resetAll()">↺ Reset</button>
+  <button class="btn btn-print" onclick="doPrint()">🖨 Stampa / PDF</button>
+</div>
+
+<div class="pages">
+
+<!-- PAGE 1 — COVER -->
+<div class="page">
+  <div class="cover-hero">
+    <div class="cover-tag">ITS Academy · Revenue Management Laboratory</div>
+    <div id="coverGroupBadge" class="group-badge">GRUPPO 1</div>
+    <div class="cover-title-label">Nome dell'Hotel</div>
+    <input class="cover-field-large" type="text" id="hotelName" placeholder="Inserisci il nome del tuo hotel…"/>
+    <div class="cover-title-label" style="margin-top:13px">Tagline / Concept in una frase</div>
+    <input class="cover-field-medium" type="text" id="tagline" placeholder="es. — Lusso fiorentino autentico per viaggiatori che vivono come un locale…"/>
+  </div>
+  <div class="cover-meta">
+    <div class="meta-item"><label>Città &amp; Quartiere</label><input class="field-inline" type="text" id="city" placeholder="es. Firenze — Oltrarno"></div>
+    <div class="meta-item"><label>Classificazione</label><input class="field-inline" type="text" id="stars" placeholder="es. Hotel Boutique 4 Stelle"></div>
+    <div class="meta-item"><label>Numero di Camere</label><input class="field-inline" type="number" id="rooms" placeholder="50" oninput="onRoomsChange()"></div>
+    <div class="meta-item"><label>Target Market</label><input class="field-inline" type="text" id="target" placeholder="es. Leisure alto spendente"></div>
+    <div class="meta-item"><label>Apertura Prevista</label><input class="field-inline" type="text" id="opening" placeholder="es. Primavera Anno 1"></div>
+    <div class="meta-item"><label>Nome Gruppo</label><input class="field-inline" type="text" id="groupName" placeholder="Nome del vostro gruppo"></div>
+  </div>
+  <div class="section-body">
+    <div class="info-box">
+      <strong>Come usare questo documento:</strong> Compilate ogni sezione in base alla vostra ricerca.
+      I campi con sfondo azzurro (<span style="background:#EAF4FB;padding:1px 6px;border-radius:3px;font-weight:700;color:var(--navy)">così</span>) sono calcolati automaticamente.
+      Usate <strong>💾 Salva Bozza</strong> per scaricare il file JSON e <strong>📂 Carica Bozza</strong> per riprendere il lavoro.
+      Per la consegna al docente: salvate la bozza JSON e usate <strong>🖨 Stampa / PDF</strong> per il PDF.
+    </div>
+    <div class="green-box">
+      <strong>📌 Lavoro di gruppo offline:</strong> Ogni gruppo usa il selettore <strong>GRUPPO</strong> in alto per identificarsi.
+      I dati vengono salvati separatamente per ogni gruppo nello stesso browser.
+      Per condividere: scaricate la Bozza JSON e inviatela al docente o agli altri componenti del gruppo.
+    </div>
+  </div>
+  <div class="page-footer"><span>RISERVATO — Hotel Business Plan</span><span>Pagina 1</span></div>
+</div>
+
+<!-- PAGE 2 — EXECUTIVE SUMMARY -->
+<div class="page">
+  <div class="section-header"><div class="section-number">1</div><div><div class="section-title">Executive Summary</div><div class="section-subtitle">Compilate per ultimi. Massimo una pagina. Il vostro pitch in 300 parole.</div></div></div>
+  <div class="section-body">
+    <div class="gold-box"><strong>Scrivete questa sezione PER ULTIMI.</strong> Riassumete l'intero piano. Rispondete a: cos'è questo hotel, perché avrà successo, cosa chiedete all'investitore e che ritorno può aspettarsi?</div>
+    <div class="field-group"><label class="field-label">L'Opportunità — Quale gap di mercato riempie questo hotel?</label><textarea class="tall" id="s1_opp" placeholder="Descrivete l'opportunità di mercato nella vostra città. Perché è il momento giusto, il posto giusto e il prodotto giusto?"></textarea></div>
+    <div class="field-group"><label class="field-label">La Soluzione — Perché il vostro hotel è la risposta giusta?</label><textarea id="s1_sol" placeholder="Descrivete il concept, il posizionamento e i punti di forza unici in 3–4 frasi."></textarea></div>
+    <div class="field-group">
+      <label class="field-label">I Numeri — Sommario finanziario (compilate dopo aver completato tutte le sezioni)</label>
+      <div class="kpi-row">
+        <div class="kpi-card"><label>Investimento Richiesto</label><input type="text" id="kpi1" placeholder="€ 000"></div>
+        <div class="kpi-card"><label>Break Even Occ. Anno 1</label><span class="kpi-auto" id="kpi_be_auto">—</span></div>
+        <div class="kpi-card"><label>RevPAR Target Anno 3</label><span class="kpi-auto" id="kpi_revpar_auto">—</span></div>
+        <div class="kpi-card"><label>GOP Margin Anno 3</label><span class="kpi-auto" id="kpi_gopm_auto">—</span></div>
+      </div>
+      <div class="hint">I valori con sfondo dorato si aggiornano automaticamente dai calcoli nelle sezioni 5 e 6.</div>
+    </div>
+    <div class="field-group"><label class="field-label">La Richiesta — Cosa chiedete all'investitore?</label><textarea class="short" id="s1_ask" placeholder="es. Chiediamo €1.800.000 di finanziamento a 20 anni. L'investitore riceve…"></textarea></div>
+  </div>
+  <div class="page-footer"><span>RISERVATO — Hotel Business Plan</span><span>Pagina 2</span></div>
+</div>
+
+<!-- PAGE 3 — CONCEPT & MARKET -->
+<div class="page">
+  <div class="section-header"><div class="section-number">2</div><div><div class="section-title">Concept &amp; Analisi di Mercato</div><div class="section-subtitle">Chi siete. Chi è il vostro mercato. Cosa dicono i numeri.</div></div></div>
+  <div class="section-body">
+    <h4>2A — Concept &amp; Posizionamento</h4>
+    <div class="grid-2">
+      <div class="field-group"><label class="field-label">Positioning Statement</label><textarea id="s2_pos" placeholder="Per [target guest], [nome hotel] è il [categoria] che [beneficio chiave] perché [ragione credibile]."></textarea><div class="hint">Una frase. Siate specifici.</div></div>
+      <div class="field-group"><label class="field-label">Che Emozione Vendete?</label><textarea id="s2_emo" placeholder="es. Identità (modello citizenM) / Sicurezza (Premier Inn) / Status / Esperienza locale autentica…"></textarea><div class="hint">Fate riferimento alla lezione Psychology of Pricing.</div></div>
+    </div>
+    <div class="grid-3">
+      <div class="field-group"><label class="field-label">Segmento Target Primario</label><input type="text" id="s2_seg1" placeholder="es. Coppie leisure alto spendente, 40–60"></div>
+      <div class="field-group"><label class="field-label">Segmento Target Secondario</label><input type="text" id="s2_seg2" placeholder="es. Tour culturali di gruppo, 55+"></div>
+      <div class="field-group"><label class="field-label">Mercati di Provenienza (Top 3)</label><input type="text" id="s2_markets" placeholder="es. USA, Germania, UK"></div>
+    </div>
+    <div class="divider"></div>
+    <h4>2B — Analisi di Mercato</h4>
+    <div class="grid-2">
+      <div class="field-group"><label class="field-label">Arrivi Turistici Annui nella Città</label><input type="text" id="s2_arr" placeholder="Fonte: ente del turismo / dati ENIT"></div>
+      <div class="field-group"><label class="field-label">ADR di Mercato — segmento 4 stelle (dati STR)</label><input type="number" id="s2_adr" placeholder="0" oninput="calcMarketRevPAR()"></div>
+      <div class="field-group"><label class="field-label">Occupazione di Mercato — segmento 4 stelle (%)</label><input type="number" id="s2_occ" placeholder="0" min="0" max="100" oninput="calcMarketRevPAR()"></div>
+      <div class="field-group">
+        <label class="field-label">RevPAR di Mercato (calcolato: ADR × Occ%) — AUTO</label>
+        <input type="text" id="s2_revpar" readonly placeholder="— calcolato automaticamente">
+      </div>
+    </div>
+    <div class="field-group"><label class="field-label">Principali Driver della Domanda</label><textarea class="short" id="s2_drivers" placeholder="Principali motivi per cui i turisti visitano. Grandi eventi, attrazioni culturali, hub business? Pattern stagionali?"></textarea></div>
+    <div class="field-group"><label class="field-label">Principali Rischi alla Domanda</label><textarea class="short" id="s2_risks" placeholder="Rischi geopolitici, regolamentazione overtourism, nuova offerta, stagionalità…"></textarea></div>
+  </div>
+  <div class="page-footer"><span>RISERVATO — Hotel Business Plan</span><span>Pagina 3</span></div>
+</div>
+
+<!-- PAGE 4 — COMPETITIVE SET -->
+<div class="page">
+  <div class="section-header"><div class="section-number">3</div><div><div class="section-title">Analisi del Competitive Set</div><div class="section-subtitle">5 competitor diretti — tariffe, canali, recensioni</div></div></div>
+  <div class="section-body">
+    <div class="info-box">Elencate 5 hotel reali che sono i vostri diretti competitor. Stessa categoria, stesso mercato, posizionamento simile. Per ciascuno: trovate le tariffe effettive per stagione, il punteggio OTA e i canali di prenotazione principali.</div>
+    <table class="data-table" id="compTable">
+      <thead>
+        <tr>
+          <th class="col-num">#</th>
+          <th style="min-width:130px">Nome Hotel</th>
+          <th style="min-width:90px">Quartiere</th>
+          <th style="min-width:90px">Stelle/Camere</th>
+          <th style="min-width:100px">ADR Bassa Stag. (€)</th>
+          <th style="min-width:100px">ADR Spalla (€)</th>
+          <th style="min-width:100px">ADR Peak (€)</th>
+          <th style="min-width:90px">Score B.com (0–10)</th>
+          <th style="min-width:130px">Canale Principale</th>
+        </tr>
+      </thead>
+      <tbody id="compBody"></tbody>
+      <tfoot>
+        <tr>
+          <td colspan="4" class="avg-row" style="font-weight:700;color:var(--navy);font-size:11px;padding:8px 10px">MEDIE COMPETITIVE SET</td>
+          <td class="calc" id="avgLow">—</td>
+          <td class="calc" id="avgShoulder">—</td>
+          <td class="calc" id="avgPeak">—</td>
+          <td class="calc" id="avgScore">—</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+    <div class="divider"></div>
+    <h4>Analisi Recensioni — Punti di Forza e Debolezze</h4>
+    <div class="info-box">Per ogni competitor, leggete le recensioni recenti e identificate 3 punti di forza e 3 debolezze ricorrenti.</div>
+    <div id="reviewBlocks"></div>
+    <div class="field-group"><label class="field-label">Gap di Mercato — Cosa fa meglio il vostro hotel rispetto al competitive set?</label><textarea id="s3_gap" placeholder="Basandovi sulle debolezze trovate, quale gap consistente riempie il VOSTRO hotel? Siate specifici."></textarea></div>
+  </div>
+  <div class="page-footer"><span>RISERVATO — Hotel Business Plan</span><span>Pagina 4</span></div>
+</div>
+
+<!-- PAGE 5 — REVENUE MODEL -->
+<div class="page">
+  <div class="section-header"><div class="section-number">4</div><div><div class="section-title">Revenue Model &amp; Pricing Strategy</div><div class="section-subtitle">ADR decision, target di occupazione, RevPAR, strategia canali</div></div></div>
+  <div class="section-body">
+    <h4>4A — Decisione ADR &amp; RevPAR per Scenario</h4>
+    <div class="warn-box"><strong>Ricordate:</strong> Siete una proprietà nuova con zero recensioni. Il vostro ADR Anno 1 sarà sotto la media del competitive set. Il business deve essere sostenibile nello scenario CONSERVATIVO.</div>
+    <div class="scenario-grid">
+      <div class="scenario-card sc-conservative">
+        <div class="scenario-card-header">Conservativo</div>
+        <div class="scenario-card-body">
+          <div class="field-group"><label class="field-label">ADR Anno 1 (€)</label><input type="number" id="s4_cadr" placeholder="0" oninput="calcScenarioRevPAR()"></div>
+          <div class="field-group"><label class="field-label">Occupazione Anno 1 (%)</label><input type="number" id="s4_cocc" placeholder="0" min="0" max="100" oninput="calcScenarioRevPAR()"></div>
+          <div class="field-group"><label class="field-label">RevPAR Anno 1 — AUTO</label><input type="text" id="s4_crevpar" class="revpar-auto" readonly placeholder="calcolato"></div>
+          <div class="field-group"><label class="field-label">Motivazione</label><textarea class="short" id="s4_crea" placeholder="Perché questo ADR è realistico…"></textarea></div>
+        </div>
+      </div>
+      <div class="scenario-card sc-base">
+        <div class="scenario-card-header">Base Case</div>
+        <div class="scenario-card-body">
+          <div class="field-group"><label class="field-label">ADR Anno 1 (€)</label><input type="number" id="s4_badr" placeholder="0" oninput="calcScenarioRevPAR()"></div>
+          <div class="field-group"><label class="field-label">Occupazione Anno 1 (%)</label><input type="number" id="s4_bocc" placeholder="0" min="0" max="100" oninput="calcScenarioRevPAR()"></div>
+          <div class="field-group"><label class="field-label">RevPAR Anno 1 — AUTO</label><input type="text" id="s4_brevpar" class="revpar-auto" readonly placeholder="calcolato"></div>
+          <div class="field-group"><label class="field-label">Motivazione</label><textarea class="short" id="s4_brea" placeholder="Cosa deve andare bene…"></textarea></div>
+        </div>
+      </div>
+      <div class="scenario-card sc-optimistic">
+        <div class="scenario-card-header">Ottimistico</div>
+        <div class="scenario-card-body">
+          <div class="field-group"><label class="field-label">ADR Anno 1 (€)</label><input type="number" id="s4_oadr" placeholder="0" oninput="calcScenarioRevPAR()"></div>
+          <div class="field-group"><label class="field-label">Occupazione Anno 1 (%)</label><input type="number" id="s4_oocc" placeholder="0" min="0" max="100" oninput="calcScenarioRevPAR()"></div>
+          <div class="field-group"><label class="field-label">RevPAR Anno 1 — AUTO</label><input type="text" id="s4_orevpar" class="revpar-auto" readonly placeholder="calcolato"></div>
+          <div class="field-group"><label class="field-label">Motivazione</label><textarea class="short" id="s4_orea" placeholder="Scenario migliore…"></textarea></div>
+        </div>
+      </div>
+    </div>
+    <h4>4B — Progressione ADR, Occupazione &amp; RevPAR — Tutti e Tre gli Anni</h4>
+    <table class="data-table">
+      <tr>
+        <th>Anno</th>
+        <th>Conservativo ADR (€)</th><th>Conservativo Occ %</th><th class="auto">RevPAR Cons. — AUTO</th>
+        <th>Base Case ADR (€)</th><th>Base Case Occ %</th><th class="auto">RevPAR Base — AUTO</th>
+        <th>Ottimistico ADR (€)</th><th>Ottimistico Occ %</th><th class="auto">RevPAR Ott. — AUTO</th>
+      </tr>
+      <tr>
+        <td>Anno 1</td>
+        <td><input type="number" id="prog_c_adr1" placeholder="0" oninput="calcProgression()"></td>
+        <td><input type="number" id="prog_c_occ1" placeholder="0" oninput="calcProgression()"></td>
+        <td class="auto"><span id="prog_c_rp1">—</span></td>
+        <td><input type="number" id="prog_b_adr1" placeholder="0" oninput="calcProgression()"></td>
+        <td><input type="number" id="prog_b_occ1" placeholder="0" oninput="calcProgression()"></td>
+        <td class="auto"><span id="prog_b_rp1">—</span></td>
+        <td><input type="number" id="prog_o_adr1" placeholder="0" oninput="calcProgression()"></td>
+        <td><input type="number" id="prog_o_occ1" placeholder="0" oninput="calcProgression()"></td>
+        <td class="auto"><span id="prog_o_rp1">—</span></td>
+      </tr>
+      <tr>
+        <td>Anno 2</td>
+        <td><input type="number" id="prog_c_adr2" placeholder="0" oninput="calcProgression()"></td>
+        <td><input type="number" id="prog_c_occ2" placeholder="0" oninput="calcProgression()"></td>
+        <td class="auto"><span id="prog_c_rp2">—</span></td>
+        <td><input type="number" id="prog_b_adr2" placeholder="0" oninput="calcProgression()"></td>
+        <td><input type="number" id="prog_b_occ2" placeholder="0" oninput="calcProgression()"></td>
+        <td class="auto"><span id="prog_b_rp2">—</span></td>
+        <td><input type="number" id="prog_o_adr2" placeholder="0" oninput="calcProgression()"></td>
+        <td><input type="number" id="prog_o_occ2" placeholder="0" oninput="calcProgression()"></td>
+        <td class="auto"><span id="prog_o_rp2">—</span></td>
+      </tr>
+      <tr>
+        <td>Anno 3</td>
+        <td><input type="number" id="prog_c_adr3" placeholder="0" oninput="calcProgression()"></td>
+        <td><input type="number" id="prog_c_occ3" placeholder="0" oninput="calcProgression()"></td>
+        <td class="auto"><span id="prog_c_rp3">—</span></td>
+        <td><input type="number" id="prog_b_adr3" placeholder="0" oninput="calcProgression()"></td>
+        <td><input type="number" id="prog_b_occ3" placeholder="0" oninput="calcProgression()"></td>
+        <td class="auto"><span id="prog_b_rp3">—</span></td>
+        <td><input type="number" id="prog_o_adr3" placeholder="0" oninput="calcProgression()"></td>
+        <td><input type="number" id="prog_o_occ3" placeholder="0" oninput="calcProgression()"></td>
+        <td class="auto"><span id="prog_o_rp3">—</span></td>
+      </tr>
+    </table>
+    <div class="divider"></div>
+    <h4>4C — Strategia dei Canali</h4>
+    <div class="info-box">Il totale del Mix % Anno 1 deve essere 100%. Il totale viene verificato automaticamente.</div>
+    <table class="data-table">
+      <tr><th>Canale</th><th>Mix % Anno 1</th><th>Target % Anno 3</th><th>Commissione %</th><th>Ragione Strategica</th></tr>
+      <tr><td>Diretto (sito hotel)</td><td><input type="number" id="ch1_y1" placeholder="0" min="0" max="100" oninput="checkChannelTotal()"></td><td><input type="number" id="ch1_y3" placeholder="0" min="0" max="100"></td><td><input type="text" id="ch1_com" placeholder="~0%"></td><td><input type="text" id="ch1_why" placeholder="Motivazione…"></td></tr>
+      <tr><td>Booking.com</td><td><input type="number" id="ch2_y1" placeholder="0" min="0" max="100" oninput="checkChannelTotal()"></td><td><input type="number" id="ch2_y3" placeholder="0" min="0" max="100"></td><td><input type="text" id="ch2_com" placeholder="15–18%"></td><td><input type="text" id="ch2_why" placeholder="Motivazione…"></td></tr>
+      <tr><td>Expedia / Hotels.com</td><td><input type="number" id="ch3_y1" placeholder="0" min="0" max="100" oninput="checkChannelTotal()"></td><td><input type="number" id="ch3_y3" placeholder="0" min="0" max="100"></td><td><input type="text" id="ch3_com" placeholder="15–22%"></td><td><input type="text" id="ch3_why" placeholder="Motivazione…"></td></tr>
+      <tr><td>Google Hotel Ads</td><td><input type="number" id="ch4_y1" placeholder="0" min="0" max="100" oninput="checkChannelTotal()"></td><td><input type="number" id="ch4_y3" placeholder="0" min="0" max="100"></td><td><input type="text" id="ch4_com" placeholder="8–12%"></td><td><input type="text" id="ch4_why" placeholder="Motivazione…"></td></tr>
+      <tr><td>Altro (GDS / Gruppi)</td><td><input type="number" id="ch5_y1" placeholder="0" min="0" max="100" oninput="checkChannelTotal()"></td><td><input type="number" id="ch5_y3" placeholder="0" min="0" max="100"></td><td><input type="text" id="ch5_com" placeholder="Variabile"></td><td><input type="text" id="ch5_why" placeholder="Motivazione…"></td></tr>
+    </table>
+    <div id="channelTotalMsg" class="channel-total" style="display:none"></div>
+    <div class="grid-2">
+      <div class="field-group"><label class="field-label">Strategia Genius / Preferred Partner</label><textarea class="short" id="s4_genius" placeholder="Entrerete nel programma Genius? Preferred Partner? Perché sì o no?"></textarea></div>
+      <div class="field-group"><label class="field-label">Incentivi Prenotazione Diretta</label><textarea class="short" id="s4_direct" placeholder="Cosa offrirete agli ospiti per prenotare diretto invece che su OTA?"></textarea></div>
+    </div>
+  </div>
+  <div class="page-footer"><span>RISERVATO — Hotel Business Plan</span><span>Pagina 5</span></div>
+</div>
+
+<!-- PAGE 6 — COSTS & BREAK EVEN -->
+<div class="page">
+  <div class="section-header"><div class="section-number">5</div><div><div class="section-title">Struttura dei Costi &amp; Break Even Analysis</div><div class="section-subtitle">I numeri che determinano se questo business sopravvive</div></div></div>
+  <div class="section-body">
+    <h4>5A — Sommario Costi (dal Group Brief)</h4>
+    <div class="grid-2">
+      <div>
+        <table class="data-table">
+          <tr><th colspan="2">Costi Fissi Annui</th></tr>
+          <tr><td style="white-space:normal;min-width:160px">Totale Costi Fissi Annui (dal brief) €</td>
+              <td style="min-width:120px"><input type="number" id="fixedCosts" placeholder="0" oninput="calcBreakEven()"></td></tr>
+          <tr><td>Numero di Camere</td>
+              <td class="pre-filled" id="roomsDisplay">50 (dalla copertina)</td></tr>
+          <tr><td>Notti Camera Disponibili / anno</td>
+              <td class="pre-filled" id="nightsDisplay">18.250 (50 × 365)</td></tr>
+        </table>
+      </div>
+      <div>
+        <table class="data-table">
+          <tr><th colspan="2">Costi Variabili per Camera Occupata</th></tr>
+          <tr><td style="white-space:normal;min-width:160px">Costo Variabile per Camera (escl. OTA) €</td>
+              <td style="min-width:120px"><input type="number" id="varCost" placeholder="0" oninput="calcBreakEven()"></td></tr>
+          <tr><td style="white-space:normal">Tasso Commissione OTA media ponderata %</td>
+              <td><input type="number" id="otaComm" placeholder="0" min="0" max="100" oninput="calcBreakEven()"></td></tr>
+          <tr><td style="white-space:normal">Mix OTA % (dal canale mix Anno 1)</td>
+              <td><input type="number" id="otaMix" placeholder="0" min="0" max="100" oninput="calcBreakEven()"></td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <h4>5B — Calcoli Break Even (Automatici)</h4>
+    <div class="info-box">
+      <strong>Formula:</strong><br>
+      <strong>Contribution Margin</strong> = ADR − [Costo Var. + (Mix OTA% × ADR × Commissione%)]<br>
+      <strong>Break Even Occupazione %</strong> = Costi Fissi Annui ÷ (Contribution Margin × Notti Disponibili)<br>
+      <strong>Break Even Notti</strong> = Costi Fissi Annui ÷ Contribution Margin
+    </div>
+    <table class="data-table">
+      <tr>
+        <th>Scenario</th>
+        <th style="min-width:90px">ADR Usato (€)</th>
+        <th style="min-width:80px">Mix OTA % Scenario</th>
+        <th style="min-width:110px">Costo Var. Pond. (€) — AUTO</th>
+        <th style="min-width:120px">Contribution Margin (€) — AUTO</th>
+        <th style="min-width:100px">Break Even Occ % — AUTO</th>
+        <th style="min-width:110px">Break Even Notti — AUTO</th>
+      </tr>
+      <tr>
+        <td style="font-weight:600;color:var(--red)">A — Conservativo</td>
+        <td><input type="number" id="be_adr_a" placeholder="0" oninput="calcBreakEven()"></td>
+        <td><input type="number" id="be_mix_a" placeholder="0" min="0" max="100" oninput="calcBreakEven()"></td>
+        <td class="calc" id="be_vc_a">—</td>
+        <td class="calc" id="be_cm_a">—</td>
+        <td class="calc" id="be_occ_a">—</td>
+        <td class="calc" id="be_nights_a">—</td>
+      </tr>
+      <tr>
+        <td style="font-weight:600;color:var(--blue)">B — Base Case</td>
+        <td><input type="number" id="be_adr_b" placeholder="0" oninput="calcBreakEven()"></td>
+        <td><input type="number" id="be_mix_b" placeholder="0" min="0" max="100" oninput="calcBreakEven()"></td>
+        <td class="calc" id="be_vc_b">—</td>
+        <td class="calc" id="be_cm_b">—</td>
+        <td class="calc" id="be_occ_b">—</td>
+        <td class="calc" id="be_nights_b">—</td>
+      </tr>
+      <tr>
+        <td style="font-weight:600;color:var(--green)">C — Target Anno 3</td>
+        <td><input type="number" id="be_adr_c" placeholder="0" oninput="calcBreakEven()"></td>
+        <td><input type="number" id="be_mix_c" placeholder="0" min="0" max="100" oninput="calcBreakEven()"></td>
+        <td class="calc" id="be_vc_c">—</td>
+        <td class="calc" id="be_cm_c">—</td>
+        <td class="calc" id="be_occ_c">—</td>
+        <td class="calc" id="be_nights_c">—</td>
+      </tr>
+    </table>
+    <div class="field-group"><label class="field-label">Interpretazione Break Even — Cosa significano questi numeri per il vostro hotel?</label><textarea id="s5_interp" placeholder="Il break even conservativo è raggiungibile dai dati di occupazione di mercato? Quanto ci vuole per raggiungere la redditività?"></textarea></div>
+  </div>
+  <div class="page-footer"><span>RISERVATO — Hotel Business Plan</span><span>Pagina 6</span></div>
+</div>
+
+<!-- PAGE 7 — P&L -->
+<div class="page">
+  <div class="section-header"><div class="section-number">6</div><div><div class="section-title">Proiezione P&amp;L — Anno 1 / Anno 2 / Anno 3</div><div class="section-subtitle">Conto Economico Semplificato — Scenario Base Case</div></div></div>
+  <div class="section-body">
+    <div class="warn-box">Usate i vostri target ADR e occupazione del BASE CASE. Tutte le cifre in € migliaia. I totali e i margini sono calcolati automaticamente.</div>
+    <table class="data-table">
+      <tr><th style="width:32%">Voce</th><th style="min-width:90px">Anno 1 (€000)</th><th style="min-width:90px">Anno 2 (€000)</th><th style="min-width:90px">Anno 3 (€000)</th><th style="min-width:80px">Note / Calcolo</th></tr>
+      <tr><td colspan="5" style="background:var(--light-blue);font-weight:700;font-size:11px;color:var(--navy);padding:8px 10px">RICAVI</td></tr>
+      <tr><td>Ricavi Camere (ADR × Occ% × Notti Disp.)</td>
+        <td><input type="number" id="pl_rr1" placeholder="0" oninput="calcPL()"></td>
+        <td><input type="number" id="pl_rr2" placeholder="0" oninput="calcPL()"></td>
+        <td><input type="number" id="pl_rr3" placeholder="0" oninput="calcPL()"></td>
+        <td><input type="text" id="pl_rr_n" placeholder="…"></td></tr>
+      <tr><td>Ricavi F&amp;B</td>
+        <td><input type="number" id="pl_fb1" placeholder="0" oninput="calcPL()"></td>
+        <td><input type="number" id="pl_fb2" placeholder="0" oninput="calcPL()"></td>
+        <td><input type="number" id="pl_fb3" placeholder="0" oninput="calcPL()"></td>
+        <td><input type="text" id="pl_fb_n" placeholder="…"></td></tr>
+      <tr><td>Altri Ricavi</td>
+        <td><input type="number" id="pl_or1" placeholder="0" oninput="calcPL()"></td>
+        <td><input type="number" id="pl_or2" placeholder="0" oninput="calcPL()"></td>
+        <td><input type="number" id="pl_or3" placeholder="0" oninput="calcPL()"></td>
+        <td><input type="text" id="pl_or_n" placeholder="…"></td></tr>
+      <tr style="background:var(--light-blue)"><td style="font-weight:700">TOTALE RICAVI — AUTO</td>
+        <td class="calc" id="pl_tr1">—</td><td class="calc" id="pl_tr2">—</td><td class="calc" id="pl_tr3">—</td><td></td></tr>
+      <tr><td colspan="5" style="background:#FEF3E8;font-weight:700;font-size:11px;color:#5D2E0C;padding:8px 10px">COSTI VARIABILI</td></tr>
+      <tr><td>Costi Variabili Camere</td>
+        <td><input type="number" id="pl_cv1" placeholder="0" oninput="calcPL()"></td>
+        <td><input type="number" id="pl_cv2" placeholder="0" oninput="calcPL()"></td>
+        <td><input type="number" id="pl_cv3" placeholder="0" oninput="calcPL()"></td>
+        <td><input type="text" id="pl_cv_n" placeholder="…"></td></tr>
+      <tr><td>Commissioni OTA</td>
+        <td><input type="number" id="pl_ota1" placeholder="0" oninput="calcPL()"></td>
+        <td><input type="number" id="pl_ota2" placeholder="0" oninput="calcPL()"></td>
+        <td><input type="number" id="pl_ota3" placeholder="0" oninput="calcPL()"></td>
+        <td><input type="text" id="pl_ota_n" placeholder="…"></td></tr>
+      <tr><td>Costo Variabile F&amp;B</td>
+        <td><input type="number" id="pl_fbc1" placeholder="0" oninput="calcPL()"></td>
+        <td><input type="number" id="pl_fbc2" placeholder="0" oninput="calcPL()"></td>
+        <td><input type="number" id="pl_fbc3" placeholder="0" oninput="calcPL()"></td>
+        <td><input type="text" id="pl_fbc_n" placeholder="…"></td></tr>
+      <tr style="background:#FEF3E8"><td style="font-weight:700">TOTALE COSTI VAR. — AUTO</td>
+        <td class="calc" id="pl_tcv1">—</td><td class="calc" id="pl_tcv2">—</td><td class="calc" id="pl_tcv3">—</td><td></td></tr>
+      <tr><td style="font-weight:700;color:var(--green)">GROSS PROFIT — AUTO</td>
+        <td class="calc" id="pl_gp1">—</td><td class="calc" id="pl_gp2">—</td><td class="calc" id="pl_gp3">—</td><td></td></tr>
+      <tr><td colspan="5" style="background:#F0FFF0;font-weight:700;font-size:11px;color:#0D3B12;padding:8px 10px">COSTI FISSI</td></tr>
+      <tr><td>Totale Costi Fissi (dal brief)</td>
+        <td><input type="number" id="pl_fc1" placeholder="0" oninput="calcPL()"></td>
+        <td><input type="number" id="pl_fc2" placeholder="0" oninput="calcPL()"></td>
+        <td><input type="number" id="pl_fc3" placeholder="0" oninput="calcPL()"></td>
+        <td><input type="text" id="pl_fc_n" placeholder="…"></td></tr>
+      <tr><td colspan="5" style="background:var(--navy);height:2px;padding:0"></td></tr>
+      <tr><td style="font-weight:700;font-size:13px;color:var(--navy)">GOP — Gross Operating Profit — AUTO</td>
+        <td class="calc" id="pl_gop1">—</td><td class="calc" id="pl_gop2">—</td><td class="calc" id="pl_gop3">—</td><td></td></tr>
+      <tr><td style="color:var(--muted)">GOP Margin % — AUTO</td>
+        <td class="calc" id="pl_gopm1">—</td><td class="calc" id="pl_gopm2">—</td><td class="calc" id="pl_gopm3">—</td>
+        <td style="font-size:11px;color:var(--muted)">Benchmark settore: 30–45%</td></tr>
+      <tr><td style="color:var(--muted)">RevPAR (Ricavi Camere ÷ Notti Disp.) — AUTO</td>
+        <td class="calc" id="pl_rpar1">—</td><td class="calc" id="pl_rpar2">—</td><td class="calc" id="pl_rpar3">—</td>
+        <td style="font-size:11px;color:var(--muted)">Ricavi Camere (€000) × 1000 ÷ Notti Disponibili</td></tr>
+    </table>
+    <div class="field-group"><label class="field-label">Commento P&amp;L — Cosa vi dicono questi numeri sul business?</label><textarea class="short" id="s6_comment" placeholder="L'Anno 1 è in perdita? Quando il business diventa redditizio? Il GOP margin dell'Anno 3 è nei benchmark di settore?"></textarea></div>
+  </div>
+  <div class="page-footer"><span>RISERVATO — Hotel Business Plan</span><span>Pagina 7</span></div>
+</div>
+
+<!-- PAGE 8 — RISK -->
+<div class="page">
+  <div class="section-header"><div class="section-number">7</div><div><div class="section-title">Analisi dei Rischi</div><div class="section-subtitle">Top 3 rischi — identificati, quantificati, con piano di risposta</div></div></div>
+  <div class="section-body">
+    <div class="gold-box"><strong>La regola d'oro dell'analisi rischi:</strong> I rischi devono essere quantificati. Non "la domanda potrebbe calare" — ma "se l'occupazione scende del 15%, l'hotel perde €X/mese ed esaurisce le riserve in Y mesi."</div>
+    <div id="riskBlocks"></div>
+    <div class="field-group">
+      <label class="field-label">Calcolo Riserva di Cassa — Quanto a lungo sopravvive il business a zero ricavi?</label>
+      <div class="grid-3">
+        <div class="field-group"><label class="field-label">Costo Fisso Mensile (€)</label><input type="number" id="r_burn" placeholder="0" oninput="calcCashReserve()"></div>
+        <div class="field-group"><label class="field-label">Riserva Capitale Circolante (€)</label><input type="number" id="r_reserve" placeholder="0" oninput="calcCashReserve()"></div>
+        <div class="field-group"><label class="field-label">Mesi di Sopravvivenza — AUTO</label><input type="text" id="r_months" placeholder="—" readonly></div>
+      </div>
+    </div>
+  </div>
+  <div class="page-footer"><span>RISERVATO — Hotel Business Plan</span><span>Pagina 8</span></div>
+</div>
+
+<!-- PAGE 9 — INVESTMENT -->
+<div class="page">
+  <div class="section-header"><div class="section-number">8</div><div><div class="section-title">Sintesi dell'Investimento &amp; La Richiesta</div><div class="section-subtitle">Cosa serve. Cosa riceve l'investitore. Perché adesso.</div></div></div>
+  <div class="section-body">
+    <h4>Struttura dell'Investimento</h4>
+    <table class="data-table">
+      <tr><th colspan="3">INVESTIMENTO TOTALE RICHIESTO</th></tr>
+      <tr><td>Ristrutturazione / Costruzione (€)</td><td><input type="number" id="inv_rist" placeholder="0" oninput="calcInvestment()"></td><td class="pre-filled">Dal Group Brief</td></tr>
+      <tr><td>FF&amp;E (Mobili, Arredi &amp; Attrezzature) (€)</td><td><input type="number" id="inv_ffe" placeholder="0" oninput="calcInvestment()"></td><td class="pre-filled">Dal Group Brief</td></tr>
+      <tr><td>Costi pre-apertura (€)</td><td><input type="number" id="inv_pre" placeholder="0" oninput="calcInvestment()"></td><td class="pre-filled">Dal Group Brief</td></tr>
+      <tr><td>Riserva capitale circolante (€)</td><td><input type="number" id="inv_wc" placeholder="0" oninput="calcInvestment()"></td><td class="pre-filled">Dal Group Brief</td></tr>
+      <tr style="background:var(--light-blue)"><td style="font-weight:700">TOTALE INVESTIMENTO — AUTO</td><td class="calc" id="inv_total">—</td><td></td></tr>
+      <tr><td>Equity del proprietario (€)</td><td><input type="number" id="inv_equity" placeholder="0" oninput="calcInvestment()"></td><td class="pre-filled">Dal Group Brief</td></tr>
+      <tr><td style="font-weight:700;color:var(--red)">FINANZIAMENTO RICHIESTO — AUTO</td><td class="calc" id="inv_debt" style="color:var(--red)">—</td><td></td></tr>
+    </table>
+    <div class="divider"></div>
+    <h4>Perché Questo Investimento Ha Senso</h4>
+    <div class="grid-2">
+      <div class="field-group"><label class="field-label">GOP Annuo Anno 3 (€) — per calcolo valore</label><input type="number" id="inv_gop" placeholder="0" oninput="calcInvestment()"></div>
+      <div class="field-group"><label class="field-label">Valore Stimato Proprietà Anno 5 (10× EBITDA) — AUTO</label><input type="text" id="inv_val" readonly placeholder="calcolato come 10 × GOP Anno 3"></div>
+      <div class="field-group"><label class="field-label">Periodo di Rientro Stimato (anni)</label><input type="text" id="inv_payback" placeholder="___ anni"></div>
+      <div class="field-group"><label class="field-label">Rimborso Annuo del Prestito (€)</label><input type="text" id="inv_loan" placeholder="€ 000.000 / anno"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="field-group"><label class="field-label">Cosa Offrite all'Investitore / Alla Banca</label><textarea id="s8_offer" placeholder="Quota equity? Tasso di interesse? Garanzie offerte? Tempistica rimborso?"></textarea></div>
+    <div class="field-group"><label class="field-label">Il Vostro Argomento Finale all'Investitore</label><textarea class="tall" id="s8_pitch" placeholder="Questo è il vostro argomento conclusivo. Perché l'investitore dovrebbe scegliere IL VOSTRO hotel? Siate specifici. Usate i dati che avete raccolto."></textarea></div>
+  </div>
+  <div class="page-footer"><span>RISERVATO — Hotel Business Plan</span><span>Pagina 9</span></div>
+</div>
+
+<!-- PAGE 10 — TEAM + TEACHER -->
+<div class="page">
+  <div class="section-header"><div class="section-number">✓</div><div><div class="section-title">Dichiarazione del Team &amp; Valutazione</div><div class="section-subtitle">Fino a 6 membri — Spazio insegnante</div></div></div>
+  <div class="section-body">
+    <div style="background:var(--navy);border-radius:8px;padding:20px 22px;margin-bottom:20px">
+      <div style="font-family:'Playfair Display',serif;font-size:15px;color:var(--gold);font-weight:700;margin-bottom:10px">Dichiarazione del Team</div>
+      <div style="color:rgba(255,255,255,.7);font-size:12px;line-height:1.6;margin-bottom:16px">Noi, il team sottoscritto, confermiamo che le proiezioni in questo business plan sono basate su una reale ricerca del competitive set, ipotesi ADR oneste validate sui dati di mercato effettivi, e un'analisi break even che tiene conto dei rischi reali.</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:8px">
+        <div><div style="font-size:9px;color:rgba(255,255,255,.4);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Membro 1</div><input type="text" id="tm1" placeholder="Nome Cognome" style="background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.3);color:white;font-size:12px;width:100%;padding:2px 0"></div>
+        <div><div style="font-size:9px;color:rgba(255,255,255,.4);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Membro 2</div><input type="text" id="tm2" placeholder="Nome Cognome" style="background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.3);color:white;font-size:12px;width:100%;padding:2px 0"></div>
+        <div><div style="font-size:9px;color:rgba(255,255,255,.4);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Membro 3</div><input type="text" id="tm3" placeholder="Nome Cognome" style="background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.3);color:white;font-size:12px;width:100%;padding:2px 0"></div>
+        <div><div style="font-size:9px;color:rgba(255,255,255,.4);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Membro 4</div><input type="text" id="tm4" placeholder="Nome Cognome" style="background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.3);color:white;font-size:12px;width:100%;padding:2px 0"></div>
+        <div><div style="font-size:9px;color:rgba(255,255,255,.4);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Membro 5</div><input type="text" id="tm5" placeholder="Nome Cognome" style="background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.3);color:white;font-size:12px;width:100%;padding:2px 0"></div>
+        <div><div style="font-size:9px;color:rgba(255,255,255,.4);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Membro 6 (opzionale)</div><input type="text" id="tm6" placeholder="Nome Cognome" style="background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.3);color:white;font-size:12px;width:100%;padding:2px 0"></div>
+      </div>
+    </div>
+    <div class="teacher-box">
+      <div class="teacher-box-title">📋 Spazio Insegnante — Valutazione</div>
+      <div class="grid-2" style="margin-bottom:14px">
+        <div><label>Nome Insegnante</label><input type="text" id="teacher_name" placeholder="Prof. / Prof.ssa…"></div>
+        <div class="voto-box"><label>VOTO FINALE</label><input type="text" id="teacher_grade" placeholder="__ / 10"></div>
+      </div>
+      <div class="field-group"><label>Punti di Forza del Business Plan</label><textarea id="teacher_strengths" placeholder="Elementi positivi, creatività, solidità dell'analisi…"></textarea></div>
+      <div class="field-group"><label>Aree di Miglioramento</label><textarea id="teacher_improve" placeholder="Lacune nell'analisi, numeri non supportati, aree da approfondire…"></textarea></div>
+      <div class="field-group"><label>Commento Finale</label><textarea class="short" id="teacher_comment" placeholder="Valutazione complessiva, note per il gruppo…"></textarea></div>
+    </div>
+  </div>
+  <div class="page-footer"><span>RISERVATO — Hotel Business Plan</span><span>Pagina 10 · FINE DOCUMENTO</span></div>
+</div>
+
+</div><!-- /pages -->
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   HOTEL BUSINESS PLAN — ITS Academy Revenue Management Lab
+   v3.0 — FIX applicati:
+   • BUG STAMPA: textarea si espandono al contenuto completo in @media print
+   • BUG calcBreakEven: useMix ora usa 0 se be_mix_s non compilato (non fallback globale)
+   • BUG fmt(): valori negativi ora mostrano il segno meno (non parentesi) per chiarezza
+   • BUG restoreData(): ora ri-aggiorna correttamente tutti i display calcolati
+   • BUG clearAllFields(): ora pulisce anche le span .auto e i display calcolati
+   • BUG onRoomsChange(): ora legge correttamente il campo rooms dalla cover
+   • BUG switchGroup(): salva prima di cambiare, evita race condition
+   • NUOVO: doPrint() prepara textarea per stampa completa prima di window.print()
+   • NUOVO: campo s8_offer aggiunto alla sezione 8
+   • MIGLIORATO: validazione min/max su tutti i campi percentuali
+   • MIGLIORATO: checkChannelTotal() anche su Anno 3 come controllo separato
+═══════════════════════════════════════════════════════ */
+
+const CHANNELS=['Diretto (sito hotel)','Booking.com','Expedia / Hotels.com','Google Hotel Ads','Airbnb','GDS (Amadeus / Sabre)','Groups & MICE','Tour Operator','Altro'];
+
+let currentGroup = '1';
+let isSaving = false;
+
+/* ─── PRINT con espansione textarea ─── */
+function doPrint(){
+  // Prima della stampa: espandiamo tutte le textarea al loro contenuto
+  // impostando l'altezza in base alle righe effettive
+  const textareas = document.querySelectorAll('textarea');
+  const originalHeights = [];
+  textareas.forEach((ta, i) => {
+    originalHeights[i] = ta.style.height;
+    ta.style.height = 'auto';
+    ta.style.height = ta.scrollHeight + 'px';
+    ta.style.overflow = 'visible';
+  });
+  window.print();
+  // Ripristina dopo la stampa
+  setTimeout(() => {
+    textareas.forEach((ta, i) => {
+      ta.style.height = originalHeights[i];
+      ta.style.overflow = '';
+    });
+  }, 1000);
+}
+
+/* ─── GROUP MANAGEMENT ─── */
+function switchGroup(gid){
+  if(isSaving) return;
+  // Salva il gruppo corrente prima di cambiare
+  saveGroupData(currentGroup);
+  currentGroup = gid;
+  // Aggiorna UI
+  const badge = document.getElementById('coverGroupBadge');
+  if(badge) badge.textContent = 'GRUPPO ' + gid;
+  // Carica il nuovo gruppo
+  loadGroupData(gid);
+  showToast('📂 Gruppo ' + gid + ' caricato');
+}
+
+function getGroupKey(gid){ return 'hbp_group_' + (gid || currentGroup); }
+
+function saveGroupData(gid){
+  if(isSaving) return;
+  isSaving = true;
+  try{
+    const data = collectData();
+    localStorage.setItem(getGroupKey(gid || currentGroup), JSON.stringify(data));
+  } catch(e){ console.warn('Storage non disponibile:', e); }
+  finally{ isSaving = false; }
+}
+
+function loadGroupData(gid){
+  try{
+    const raw = localStorage.getItem(getGroupKey(gid || currentGroup));
+    if(raw){
+      restoreData(JSON.parse(raw));
+    } else {
+      clearAllFields();
+    }
+  } catch(e){ console.warn('Errore caricamento gruppo:', e); }
+}
+
+function clearAllFields(){
+  document.querySelectorAll('input[id]:not([readonly]),textarea[id]').forEach(el => { el.value = ''; });
+  document.querySelectorAll('select[id]').forEach(el => { el.selectedIndex = 0; });
+  // Pulisce celle calc e span auto
+  document.querySelectorAll('.calc').forEach(el => { el.textContent = '—'; });
+  document.querySelectorAll('[id^="prog_"]').forEach(el => { if(el.tagName==='SPAN') el.textContent = '—'; });
+  // Pulisce KPI auto
+  ['kpi_be_auto','kpi_revpar_auto','kpi_gopm_auto'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.textContent = '—';
+  });
+  // Pulisce display rooms/nights
+  const rd = document.getElementById('roomsDisplay');
+  const nd = document.getElementById('nightsDisplay');
+  if(rd) rd.textContent = '50 (dalla copertina)';
+  if(nd) nd.textContent = '18.250 (50 × 365)';
+  // Nasconde messaggio canali
+  const cm = document.getElementById('channelTotalMsg');
+  if(cm) cm.style.display = 'none';
+}
+
+/* ─── BUILD COMP TABLE ─── */
+function buildCompTable(){
+  const tbody = document.getElementById('compBody');
+  if(!tbody) return;
+  for(let i = 1; i <= 5; i++){
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="col-num">${i}</td>
+      <td><input type="text" id="c${i}_name" placeholder="Nome hotel"></td>
+      <td><input type="text" id="c${i}_dist" placeholder="Quartiere"></td>
+      <td><input type="text" id="c${i}_stars" placeholder="4★ / 00 cam."></td>
+      <td><input type="number" id="c${i}_low" placeholder="0" step="0.01" min="0" oninput="calcAvg()"></td>
+      <td><input type="number" id="c${i}_sho" placeholder="0" step="0.01" min="0" oninput="calcAvg()"></td>
+      <td><input type="number" id="c${i}_peak" placeholder="0" step="0.01" min="0" oninput="calcAvg()"></td>
+      <td><input type="number" id="c${i}_score" placeholder="0.0" step="0.1" min="0" max="10" oninput="calcAvg()"></td>
+      <td><select id="c${i}_ch"><option value="">-- Seleziona --</option>${CHANNELS.map(c=>`<option value="${c}">${c}</option>`).join('')}</select></td>`;
+    tbody.appendChild(tr);
+  }
+}
+
+/* ─── CALC AVERAGE ─── */
+function calcAvg(){
+  [['low','avgLow'],['sho','avgShoulder'],['peak','avgPeak']].forEach(([k,id]) => {
+    const vals = [];
+    for(let j = 1; j <= 5; j++){
+      const v = parseFloat(document.getElementById(`c${j}_${k}`)?.value);
+      if(!isNaN(v) && v > 0) vals.push(v);
+    }
+    const el = document.getElementById(id);
+    if(el) el.textContent = vals.length ? '€ ' + avg(vals).toFixed(2) : '—';
+  });
+  const scores = [];
+  for(let i = 1; i <= 5; i++){
+    const v = parseFloat(document.getElementById(`c${i}_score`)?.value);
+    if(!isNaN(v) && v > 0) scores.push(v);
+  }
+  const as = document.getElementById('avgScore');
+  if(as) as.textContent = scores.length ? avg(scores).toFixed(1) : '—';
+  saveAuto();
+}
+
+function avg(arr){ return arr.reduce((a,b) => a + b, 0) / arr.length; }
+
+/* ─── MARKET REVPAR (Sezione 2) ─── */
+function calcMarketRevPAR(){
+  const adr = n('s2_adr');
+  const occ = n('s2_occ');
+  const revpar = adr * (occ / 100);
+  const el = document.getElementById('s2_revpar');
+  if(el) el.value = revpar > 0 ? '€ ' + revpar.toFixed(2) : '';
+  saveAuto();
+}
+
+/* ─── ROOMS CHANGE ─── */
+function onRoomsChange(){
+  const rooms = parseInt(document.getElementById('rooms')?.value) || 50;
+  const nights = rooms * 365;
+  const rd = document.getElementById('roomsDisplay');
+  const nd = document.getElementById('nightsDisplay');
+  if(rd) rd.textContent = rooms + ' (dalla copertina)';
+  if(nd) nd.textContent = nights.toLocaleString('it') + ' (' + rooms + ' × 365)';
+  calcBreakEven();
+  calcPL();
+  saveAuto();
+}
+
+/* ─── SCENARIO REVPAR ─── */
+function calcScenarioRevPAR(){
+  [['c','s4_cadr','s4_cocc','s4_crevpar'],
+   ['b','s4_badr','s4_bocc','s4_brevpar'],
+   ['o','s4_oadr','s4_oocc','s4_orevpar']].forEach(([sc,aid,oid,rid]) => {
+    const adr = n(aid);
+    const occ = n(oid);
+    const revpar = adr * (occ / 100);
+    const el = document.getElementById(rid);
+    if(el) el.value = revpar > 0 ? '€ ' + revpar.toFixed(2) : '';
+  });
+  saveAuto();
+}
+
+/* ─── PROGRESSION TABLE REVPAR ─── */
+function calcProgression(){
+  for(let y = 1; y <= 3; y++){
+    ['c','b','o'].forEach(sc => {
+      const adr = n(`prog_${sc}_adr${y}`);
+      const occ = n(`prog_${sc}_occ${y}`);
+      const revpar = adr * (occ / 100);
+      const el = document.getElementById(`prog_${sc}_rp${y}`);
+      if(el) el.textContent = revpar > 0 ? '€ ' + revpar.toFixed(0) : '—';
+    });
+  }
+  saveAuto();
+}
+
+/* ─── CHANNEL TOTAL CHECK ─── */
+function checkChannelTotal(){
+  let total = 0;
+  for(let i = 1; i <= 5; i++){
+    total += n(`ch${i}_y1`);
+  }
+  const msg = document.getElementById('channelTotalMsg');
+  if(msg && total > 0){
+    msg.style.display = 'block';
+    if(Math.abs(total - 100) < 0.01){
+      msg.textContent = '✓ Totale canali Anno 1: 100% — Corretto!';
+      msg.className = 'channel-total ok';
+    } else {
+      msg.textContent = '⚠ Totale canali Anno 1: ' + total.toFixed(1) + '% — deve essere 100%';
+      msg.className = 'channel-total warn';
+    }
+  } else if(msg){
+    msg.style.display = 'none';
+  }
+  saveAuto();
+}
+
+/* ─── BREAK EVEN ─── */
+/* FIX: be_mix_s = 0 se non compilato (non si usa otaMix come fallback per singolo scenario)
+   Il docente può inserire mix diverso per scenario; se vuoto usa il mix globale OTA come default */
+function calcBreakEven(){
+  const rooms = parseInt(document.getElementById('rooms')?.value) || 50;
+  const totalNights = rooms * 365;
+  const fc = n('fixedCosts');
+  const vc = n('varCost');
+  const comm = n('otaComm');
+  const globalMix = n('otaMix');
+
+  ['a','b','c'].forEach(s => {
+    const adr = n(`be_adr_${s}`);
+    // FIX: usa il mix specifico del scenario; se non compilato, usa il mix globale
+    const scenMixRaw = document.getElementById(`be_mix_${s}`)?.value;
+    const smix = (scenMixRaw !== '' && scenMixRaw !== null && scenMixRaw !== undefined)
+      ? parseFloat(scenMixRaw) || 0
+      : globalMix;
+
+    // Costo variabile ponderato: VC fisso + quota OTA del ricavo
+    const wvc = vc + (smix / 100) * adr * (comm / 100);
+    const cm = adr - wvc;
+
+    // FIX: gestione cm <= 0 (ADR insufficiente a coprire i variabili)
+    let beOcc = 0, beNights = 0;
+    if(fc > 0 && cm > 0 && totalNights > 0){
+      beOcc = (fc / (cm * totalNights)) * 100;
+      beNights = Math.ceil(fc / cm);
+    }
+
+    setCalc(`be_vc_${s}`, adr > 0 ? '€ ' + wvc.toFixed(2) : '—');
+    setCalc(`be_cm_${s}`, adr > 0 ? '€ ' + cm.toFixed(2) : '—');
+    setCalc(`be_occ_${s}`, beOcc > 0 ? beOcc.toFixed(1) + '%' : (cm <= 0 && adr > 0 ? 'Non raggiungibile' : '—'));
+    setCalc(`be_nights_${s}`, beNights > 0 ? beNights.toLocaleString('it') : '—');
+
+    // Aggiorna KPI dashboard con scenario B (base case)
+    if(s === 'b'){
+      const kpiEl = document.getElementById('kpi_be_auto');
+      if(kpiEl) kpiEl.textContent = beOcc > 0 ? beOcc.toFixed(1) + '%' : '—';
+    }
+  });
+  saveAuto();
+}
+
+/* ─── P&L ─── */
+/* FIX: fmt() ora usa segno meno (non parentesi) per chiarezza degli studenti
+   FIX: GOP negativo mostrato correttamente
+   FIX: RevPAR calcolato in €, non in €000 */
+function calcPL(){
+  const rooms = parseInt(document.getElementById('rooms')?.value) || 50;
+  const totalNights = rooms * 365;
+
+  for(let y = 1; y <= 3; y++){
+    const rr = n(`pl_rr${y}`);
+    const fb = n(`pl_fb${y}`);
+    const or_ = n(`pl_or${y}`);
+    const tr_ = rr + fb + or_;
+
+    const cv = n(`pl_cv${y}`);
+    const ota = n(`pl_ota${y}`);
+    const fbc = n(`pl_fbc${y}`);
+    const tcv = cv + ota + fbc;
+
+    const gp = tr_ - tcv;
+    const fc = n(`pl_fc${y}`);
+    const gop = gp - fc;
+
+    const gopm = tr_ > 0 ? (gop / tr_ * 100) : 0;
+    // RevPAR: ricavi camere sono in €000, convertiamo in € reali, poi dividiamo per notti
+    const revpar = totalNights > 0 ? (rr * 1000) / totalNights : 0;
+
+    setCalc(`pl_tr${y}`, tr_ !== 0 ? fmt(tr_) : '0');
+    setCalc(`pl_tcv${y}`, tcv !== 0 ? fmt(tcv) : '0');
+    setCalc(`pl_gp${y}`, fmt(gp));
+    setCalc(`pl_gop${y}`, fmt(gop));
+    setCalc(`pl_gopm${y}`, tr_ > 0 ? fmtPct(gopm) : '—');
+    setCalc(`pl_rpar${y}`, revpar > 0 ? '€ ' + revpar.toFixed(0) : '—');
+
+    // Aggiorna KPI dashboard dall'Anno 3
+    if(y === 3){
+      const kpiRevPAR = document.getElementById('kpi_revpar_auto');
+      if(kpiRevPAR && revpar > 0) kpiRevPAR.textContent = '€ ' + revpar.toFixed(0);
+      const kpiGOPM = document.getElementById('kpi_gopm_auto');
+      if(kpiGOPM && tr_ > 0) kpiGOPM.textContent = fmtPct(gopm);
+    }
+  }
+  saveAuto();
+}
+
+/* ─── INVESTMENT ─── */
+function calcInvestment(){
+  const total = n('inv_rist') + n('inv_ffe') + n('inv_pre') + n('inv_wc');
+  const equity = n('inv_equity');
+  const debt = total - equity;
+  setCalc('inv_total', total > 0 ? '€ ' + fmtFull(total) : '—');
+  setCalc('inv_debt', total > 0 ? '€ ' + fmtFull(Math.max(0, debt)) : '—');
+  const gop = n('inv_gop');
+  const valEl = document.getElementById('inv_val');
+  if(valEl) valEl.value = gop > 0 ? '€ ' + fmtFull(gop * 10) : '';
+  saveAuto();
+}
+
+/* ─── CASH RESERVE ─── */
+function calcCashReserve(){
+  const burn = n('r_burn');
+  const reserve = n('r_reserve');
+  const months = (burn > 0) ? Math.floor(reserve / burn) : 0;
+  const el = document.getElementById('r_months');
+  if(el) el.value = months > 0 ? months + ' mesi' : '—';
+  saveAuto();
+}
+
+/* ─── HELPERS ─── */
+function n(id){ return parseFloat(document.getElementById(id)?.value) || 0; }
+
+// FIX: fmt usa il segno meno invece delle parentesi contabili
+function fmt(v){
+  if(v === 0) return '0';
+  return v < 0 ? '−' + Math.abs(v).toFixed(0) : v.toFixed(0);
+}
+function fmtPct(v){
+  if(v === 0) return '0%';
+  return v < 0 ? '−' + Math.abs(v).toFixed(1) + '%' : v.toFixed(1) + '%';
+}
+function fmtFull(v){ return v !== 0 ? v.toLocaleString('it') : '0'; }
+function setCalc(id, val){
+  const el = document.getElementById(id);
+  if(el) el.textContent = val || '—';
+}
+
+/* ─── DATA COLLECTION ─── */
+function collectData(){
+  const data = { _group: currentGroup, _ts: new Date().toISOString(), _ver: '3.0' };
+  document.querySelectorAll('input[id],textarea[id],select[id]').forEach(el => {
+    if(el.id && !el.id.startsWith('loadFile') && el.id !== 'groupSelector'){
+      data[el.id] = el.value;
+    }
+  });
+  return data;
+}
+
+function restoreData(data){
+  if(!data) return;
+  Object.entries(data).forEach(([id, val]) => {
+    if(id.startsWith('_')) return;
+    const el = document.getElementById(id);
+    if(el) el.value = val;
+  });
+  // Riesegue tutti i calcoli in ordine corretto
+  onRoomsChange();    // aggiorna rooms/nights display prima dei calcoli
+  calcAvg();
+  calcMarketRevPAR();
+  calcScenarioRevPAR();
+  calcProgression();
+  calcBreakEven();
+  calcPL();
+  calcInvestment();
+  calcCashReserve();
+  checkChannelTotal();
+}
+
+/* ─── SAVE / LOAD DRAFT (JSON file) ─── */
+function saveDraft(){
+  const data = collectData();
+  const hotel = document.getElementById('hotelName')?.value || 'hotel';
+  const grp = currentGroup;
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'BP_Gruppo' + grp + '_' + (hotel || 'hotel').replace(/\s+/g,'_').toLowerCase() + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+  showToast('💾 Bozza Gruppo ' + grp + ' salvata sul dispositivo!');
+}
+
+function loadDraft(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try{
+      const data = JSON.parse(e.target.result);
+      if(data._group){
+        currentGroup = data._group;
+        const gs = document.getElementById('groupSelector');
+        if(gs) gs.value = currentGroup;
+        const badge = document.getElementById('coverGroupBadge');
+        if(badge) badge.textContent = 'GRUPPO ' + currentGroup;
+      }
+      restoreData(data);
+      showToast('📂 Bozza Gruppo ' + currentGroup + ' caricata con successo!');
+    } catch(err){
+      alert('Errore nel caricamento. Assicuratevi che sia un file .json valido generato da questo strumento.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+/* ─── SHARE ─── */
+function shareLink(){
+  const url = window.location.href.split('?')[0];
+  if(navigator.share){
+    navigator.share({ title: 'Hotel Business Plan — ITS Academy', url: url });
+  } else {
+    navigator.clipboard.writeText(url)
+      .then(() => showToast('🔗 Link copiato negli appunti!'))
+      .catch(() => prompt('Copiate questo link:', url));
+  }
+}
+
+/* ─── RESET ─── */
+function resetAll(){
+  const grp = currentGroup;
+  if(confirm('Cancellare TUTTI i dati del Gruppo ' + grp + '?\n\nQuesta operazione non può essere annullata.\nScaricate la bozza JSON prima se volete un backup.')){
+    clearAllFields();
+    try{ localStorage.removeItem(getGroupKey(grp)); } catch(e){}
+    showToast('♻ Reset Gruppo ' + grp + ' completato');
+  }
+}
+
+/* ─── AUTOSAVE ─── */
+let autoSaveTimer;
+function saveAuto(){
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(() => saveGroupData(), 1500);
+}
+
+/* ─── TOAST ─── */
+function showToast(msg){
+  const t = document.getElementById('shareToast');
+  if(!t) return;
+  t.textContent = msg;
+  t.classList.add('visible');
+  t.style.display = 'block';
+  setTimeout(() => {
+    t.classList.remove('visible');
+    setTimeout(() => { t.style.display = 'none'; }, 300);
+  }, 3000);
+}
+
+/* ─── BUILD REVIEW BLOCKS ─── */
+function buildReviewBlocks(){
+  const c = document.getElementById('reviewBlocks');
+  if(!c) return;
+  for(let i = 1; i <= 5; i++){
+    c.innerHTML += `
+    <div style="border:1.5px solid var(--border);border-radius:6px;margin-bottom:12px;overflow:hidden">
+      <div style="background:var(--navy);padding:8px 15px;display:flex;align-items:center;gap:10px">
+        <span style="background:var(--gold);color:var(--navy);width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0">${i}</span>
+        <input type="text" id="rev${i}_name" placeholder="Competitor ${i} — inserisci nome" style="background:transparent;border:none;color:white;font-size:13px;font-weight:600;flex:1">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr">
+        <div style="padding:10px 14px;border-right:1px solid var(--border)">
+          <div style="font-size:10px;font-weight:600;color:var(--green);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">✓ 3 Punti di Forza</div>
+          <input type="text" id="rev${i}_s1" placeholder="Forza 1" style="width:100%;margin-bottom:5px">
+          <input type="text" id="rev${i}_s2" placeholder="Forza 2" style="width:100%;margin-bottom:5px">
+          <input type="text" id="rev${i}_s3" placeholder="Forza 3" style="width:100%">
+        </div>
+        <div style="padding:10px 14px">
+          <div style="font-size:10px;font-weight:600;color:var(--red);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">✗ 3 Debolezze</div>
+          <input type="text" id="rev${i}_w1" placeholder="Debolezza 1" style="width:100%;margin-bottom:5px">
+          <input type="text" id="rev${i}_w2" placeholder="Debolezza 2" style="width:100%;margin-bottom:5px">
+          <input type="text" id="rev${i}_w3" placeholder="Debolezza 3" style="width:100%">
+        </div>
+      </div>
+    </div>`;
+  }
+}
+
+/* ─── BUILD RISK BLOCKS ─── */
+function buildRiskBlocks(){
+  const c = document.getElementById('riskBlocks');
+  if(!c) return;
+  const colors = ['var(--red)','#D35400','#1A3A5C'];
+  for(let i = 1; i <= 3; i++){
+    c.innerHTML += `
+    <div class="risk-row">
+      <div class="risk-number" style="color:${colors[i-1]};opacity:.15">${i}</div>
+      <div style="overflow:hidden">
+        <div class="grid-3" style="margin-bottom:8px">
+          <div class="field-group"><label class="field-label">Nome del Rischio</label><input type="text" id="risk${i}_name" placeholder="es. Underperformance ADR Anno 1"></div>
+          <div class="field-group"><label class="field-label">Probabilità</label>
+            <select id="risk${i}_prob">
+              <option value="">-- Seleziona --</option>
+              <option>Bassa</option><option>Media</option><option>Alta</option>
+            </select>
+          </div>
+          <div class="field-group"><label class="field-label">Impatto</label>
+            <select id="risk${i}_imp">
+              <option value="">-- Seleziona --</option>
+              <option>Basso</option><option>Medio</option><option>Alto</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group"><label class="field-label">Impatto Quantificato (in €)</label><textarea class="short" id="risk${i}_quant" placeholder="es. Se ADR è 15% sotto il caso base, il break even occ. sale dal 52% al 63%, perdita aggiuntiva di €X/mese…"></textarea></div>
+        <div class="field-group"><label class="field-label">Piano di Risposta</label><textarea class="short" id="risk${i}_plan" placeholder="es. Attivare strategia last-minute, ridurre commissioni OTA…"></textarea></div>
+      </div>
+    </div>`;
+  }
+}
+
+/* ─── ATTACH AUTOSAVE ─── */
+function attachAutoSave(){
+  document.querySelectorAll('input[id],textarea[id],select[id]').forEach(el => {
+    if(el.id === 'groupSelector' || el.id === 'loadFile') return;
+    el.addEventListener('input', saveAuto);
+    el.addEventListener('change', saveAuto);
+  });
+}
+
+/* ─── OFFLINE DETECTION ─── */
+function updateOnlineStatus(){
+  const banner = document.getElementById('offlineBanner');
+  if(banner) banner.style.display = navigator.onLine ? 'none' : 'block';
+}
+window.addEventListener('online', updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+
+/* ─── INIT ─── */
+document.addEventListener('DOMContentLoaded', () => {
+  buildCompTable();
+  buildReviewBlocks();
+  buildRiskBlocks();
+  attachAutoSave();
+  loadGroupData('1');
+  updateOnlineStatus();
+  const gs = document.getElementById('groupSelector');
+  if(gs) gs.value = '1';
+});
+</script>
+</body>
+</html>
